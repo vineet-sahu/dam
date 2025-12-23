@@ -37,8 +37,8 @@ const MySharesPage: React.FC = () => {
     setError('');
 
     try {
-      const response = await api.get('/share/my-shares');
-      setShareLinks(response.data.shareLinks);
+      const response = await api.get('/my-shares');
+      setShareLinks(response.data.shareLinks || response.data.shares || []);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to fetch share links');
     } finally {

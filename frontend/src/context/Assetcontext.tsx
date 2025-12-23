@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 interface AssetFilters {
-  type?: "image" | "video" | "document" | "audio" | "all";
-  visibility?: "private" | "team" | "public";
+  type?: 'image' | 'video' | 'document' | 'audio' | 'all';
+  visibility?: 'private' | 'team' | 'public';
   tags?: string[];
 }
 
@@ -18,16 +18,12 @@ interface AssetContextType {
   setItemsPerPage: React.Dispatch<React.SetStateAction<number>>;
 }
 
-export const AssetContext = createContext<AssetContextType | undefined>(
-  undefined,
-);
+export const AssetContext = createContext<AssetContextType | undefined>(undefined);
 
-export const AssetProvider: React.FC<{ children: ReactNode }> = ({
-  children,
-}) => {
-  const [filter, setFilter] = useState<AssetFilters>({ type: "all" });
-  const [sortBy, setSortBy] = useState<string>("createdAt:desc");
-  const [search, setSearch] = useState<string>("");
+export const AssetProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [filter, setFilter] = useState<AssetFilters>({ type: 'all' });
+  const [sortBy, setSortBy] = useState<string>('createdAt:desc');
+  const [search, setSearch] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(12);
 
@@ -54,7 +50,7 @@ export const AssetProvider: React.FC<{ children: ReactNode }> = ({
 export const useAssetContext = () => {
   const context = useContext(AssetContext);
   if (context === undefined) {
-    throw new Error("useAssetContext must be used within an AssetProvider");
+    throw new Error('useAssetContext must be used within an AssetProvider');
   }
   return context;
 };

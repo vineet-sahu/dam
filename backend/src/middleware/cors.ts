@@ -1,17 +1,14 @@
-import cors, { CorsOptions } from "cors";
+import cors, { CorsOptions } from 'cors';
 
 const allowedOrigins: string[] = [
-  "http://localhost:5173",
-  "http://localhost:3000",
-  "http://localhost:3002",
-  "http://localhost:5174",
-  process.env.FRONTEND_URL || "http://localhost:5173",
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://localhost:3002',
+  'http://localhost:5174',
+  process.env.FRONTEND_URL || 'http://localhost:5173',
 ];
 
-if (
-  process.env.NODE_ENV === "production" &&
-  process.env.PRODUCTION_FRONTEND_URL
-) {
+if (process.env.NODE_ENV === 'production' && process.env.PRODUCTION_FRONTEND_URL) {
   allowedOrigins.push(process.env.PRODUCTION_FRONTEND_URL);
 }
 
@@ -24,7 +21,7 @@ const corsOptions: CorsOptions = {
     if (allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error("Not allowed by CORS"));
+      callback(new Error('Not allowed by CORS'));
     }
   },
   credentials: true,

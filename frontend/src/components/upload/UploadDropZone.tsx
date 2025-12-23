@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Upload } from "lucide-react";
+import React, { useState } from 'react';
+import { Upload } from 'lucide-react';
 
 export const UploadDropzone = ({
   onFilesSelected,
@@ -32,10 +32,10 @@ export const UploadDropzone = ({
       onDragLeave={() => setIsDragging(false)}
       className={`border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-colors ${
         isDragging
-          ? "border-blue-500 bg-blue-50"
-          : "border-gray-300 hover:border-gray-400 hover:bg-gray-50"
+          ? 'border-blue-500 bg-blue-50'
+          : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50'
       }`}
-      onClick={() => document.getElementById("file-input")?.click()}
+      onClick={() => document.getElementById('file-input')?.click()}
     >
       <input
         id="file-input"
@@ -46,12 +46,8 @@ export const UploadDropzone = ({
         accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt"
       />
       <Upload className="mx-auto mb-4 text-gray-400" size={48} />
-      <p className="text-lg font-medium text-gray-700 mb-2">
-        Drop files here or click to browse
-      </p>
-      <p className="text-sm text-gray-500">
-        Supports images, videos, documents, and audio files
-      </p>
+      <p className="text-lg font-medium text-gray-700 mb-2">Drop files here or click to browse</p>
+      <p className="text-sm text-gray-500">Supports images, videos, documents, and audio files</p>
     </div>
   );
 };

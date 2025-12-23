@@ -1,23 +1,23 @@
-# backend/Dockerfile.dashboard
+
 FROM node:20-alpine
 
 WORKDIR /app
 
-# Copy package files
+
 COPY package*.json ./
 
-# Install dependencies
-RUN npm install -g typescript && npm ci --only=production && \
+
+RUN npm install && \
     npm cache clean --force
 
-# Copy application code
+
 COPY . .
 
-# Build TypeScript
+
 RUN npm run build
 
-# Expose dashboard port
+
 EXPOSE 3001
 
-# Start Bull Board dashboard
+
 CMD ["npm", "run", "dashboard"]

@@ -49,14 +49,7 @@ export const AppRoutes = () => {
         }
       />
 
-      <Route
-        path="/share/:token"
-        element={
-          <ProtectedRoute>
-            <SharedAssetPage />
-          </ProtectedRoute>
-        }
-      />
+      <Route path="/share/:token" element={<SharedAssetPage />} />
       <Route
         path="/my-shares"
         element={

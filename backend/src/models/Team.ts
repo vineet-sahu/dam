@@ -7,10 +7,10 @@ import {
   Default,
   CreatedAt,
   UpdatedAt,
-} from "sequelize-typescript";
+} from 'sequelize-typescript';
 
 @Table({
-  tableName: "teams",
+  tableName: 'teams',
   timestamps: true,
   underscored: true,
 })

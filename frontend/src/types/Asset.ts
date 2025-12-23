@@ -1,5 +1,5 @@
-import { ReactNode } from "react";
-import type { User } from "./User";
+import { ReactNode } from 'react';
+import type { User } from './User';
 
 export interface AssetMetadata {
   width?: number;
@@ -12,8 +12,8 @@ export interface AssetMetadata {
   [key: string]: any;
 }
 
-export type AssetStatus = "pending" | "processing" | "completed" | "failed";
-export type AssetVisibility = "private" | "team" | "public";
+export type AssetStatus = 'pending' | 'processing' | 'completed' | 'failed';
+export type AssetVisibility = 'private' | 'team' | 'public';
 
 export interface Asset {
   thumbnail: ReactNode;
@@ -40,7 +40,7 @@ export interface Asset {
   errorMessage?: string | null;
   visibility: AssetVisibility;
   owner_id: string;
-  owner?: Pick<User, "id" | "name" | "email">;
+  owner?: Pick<User, 'id' | 'name' | 'email'>;
   createdAt: string;
   updatedAt: string;
 }
@@ -55,7 +55,7 @@ export interface PaginatedAssets {
   limit: number;
 }
 
-export type UploadStatus = "pending" | "uploading" | "completed" | "error";
+export type UploadStatus = 'pending' | 'uploading' | 'completed' | 'error';
 
 export interface UploadItemData {
   file: File;
@@ -69,6 +69,10 @@ export interface UploadItemData {
 }
 
 export interface UploadAssetParams {
-  formData: FormData;
+  file: File;
+  name?: string;
+  description?: string;
+  tags?: string[];
+  visibility?: AssetVisibility;
   onProgress?: (percent: number) => void;
 }

@@ -6,11 +6,31 @@ import { Readable } from 'stream';
 
 export const minioClient = new Minio.Client({
   endPoint: process.env.MINIO_ENDPOINT || 'localhost',
-  port: parseInt(process.env.MINIO_PORT || '9002'),
+  port: parseInt(process.env.MINIO_PORT || '9000', 10),
   useSSL: process.env.MINIO_USE_SSL === 'true',
   accessKey: process.env.MINIO_ACCESS_KEY || 'minioadmin',
   secretKey: process.env.MINIO_SECRET_KEY || 'minioadmin',
+  region: process.env.MINIO_REGION || 'us-east-1',
 });
+
+function buildPublicMinioClient(): Minio.Client | null {
+  const publicUrl = process.env.MINIO_PUBLIC_URL;
+  if (!publicUrl) return null;
+  try {
+    const u = new URL(publicUrl);
+    return new Minio.Client({
+      endPoint: u.hostname,
+      port: u.port ? parseInt(u.port, 10) : u.protocol === 'https:' ? 443 : 80,
+      useSSL: u.protocol === 'https:',
+      accessKey: process.env.MINIO_ACCESS_KEY || 'minioadmin',
+      secretKey: process.env.MINIO_SECRET_KEY || 'minioadmin',
+      region: process.env.MINIO_REGION || 'us-east-1',
+    });
+  } catch {
+    logger.warn(`Invalid MINIO_PUBLIC_URL "${publicUrl}", falling back to internal signing`);
+    return null;
+  }
+}
 
 const BUCKETS = {
   ORIGINALS: process.env.MINIO_BUCKET_ORIGINALS || 'originals',
@@ -33,10 +53,12 @@ interface BucketConfig {
 
 class MinioService {
   public client: Minio.Client;
+  private publicClient: Minio.Client | null;
   public buckets: BucketConfig;
 
   constructor() {
     this.client = minioClient;
+    this.publicClient = buildPublicMinioClient();
     this.buckets = BUCKETS;
   }
 
@@ -119,7 +141,8 @@ class MinioService {
           `attachment; filename="${originalFilename}"; filename*=UTF-8''${encodeURIComponent(originalFilename)}`;
       }
 
-      const url = await this.client.presignedGetObject(
+      const signer = this.publicClient || this.client;
+      const url = await signer.presignedGetObject(
         bucketName,
         objectName,
         expirySeconds,

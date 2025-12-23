@@ -1,7 +1,5 @@
-version: '3.8'
-
 services:
- 
+
   postgres:
     image: postgres:15-alpine
     container_name: dam-postgres
@@ -12,7 +10,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5433:5432" 
+      - "5433:5432"
     networks:
       - dam-network
     healthcheck:
@@ -21,7 +19,7 @@ services:
       timeout: 5s
       retries: 5
 
- 
+
   redis:
     image: redis:7-alpine
     container_name: dam-redis
@@ -29,7 +27,7 @@ services:
     volumes:
       - redis_data:/data
     ports:
-      - "6380:6379" 
+      - "6380:6379"
     networks:
       - dam-network
     healthcheck:
@@ -38,7 +36,7 @@ services:
       timeout: 5s
       retries: 5
 
- 
+
   minio:
     image: minio/minio:latest
     container_name: dam-minio
@@ -48,8 +46,8 @@ services:
     volumes:
       - minio_data:/data
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "9100:9000"
+      - "9101:9001"
     networks:
       - dam-network
     command: server /data --console-address ":9001"
@@ -59,7 +57,7 @@ services:
       timeout: 20s
       retries: 3
 
- 
+
   api:
     build:
       context: ./backend
@@ -67,20 +65,20 @@ services:
     container_name: dam-api
     environment:
       NODE_ENV: ${NODE_ENV:-development}
-      PORT: 3000 
-      
-     
+      PORT: 3000
+
+
       DB_HOST: postgres
-      DB_PORT: 5432 
+      DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:-dam}
       DB_USER: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-password}
-      
-     
+
+
       REDIS_HOST: redis
-      REDIS_PORT: 6379 
-      
-     
+      REDIS_PORT: 6379
+
+
       MINIO_ENDPOINT: minio
       MINIO_PORT: 9000
       MINIO_USE_SSL: "false"
@@ -89,18 +87,19 @@ services:
       MINIO_BUCKET_ORIGINALS: originals
       MINIO_BUCKET_THUMBNAILS: thumbnails
       MINIO_BUCKET_TRANSCODED: transcoded
-      
-     
+      # Browser-accessible base URL (host port mapping is 9100 -> 9000)
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-http://localhost:9100}
+      MINIO_REGION: ${MINIO_REGION:-us-east-1}
+
+
       JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
-      
-     
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5174}
+
+
       MAX_FILE_SIZE: ${MAX_FILE_SIZE:-524288000}
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
     ports:
-      - "3004:3000" 
+      - "3004:3000"
     networks:
       - dam-network
     depends_on:
@@ -112,7 +111,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
- 
+
   worker:
     build:
       context: ./workers
@@ -128,19 +127,19 @@ services:
           memory: 1G
     environment:
       NODE_ENV: ${NODE_ENV:-development}
-      
-     
+
+
       DB_HOST: postgres
-      DB_PORT: 5432 
+      DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:-dam}
       DB_USER: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-password}
-      
-     
+
+
       REDIS_HOST: redis
-      REDIS_PORT: 6379 
-      
-     
+      REDIS_PORT: 6379
+
+
       MINIO_ENDPOINT: minio
       MINIO_PORT: 9000
       MINIO_USE_SSL: "false"
@@ -149,12 +148,11 @@ services:
       MINIO_BUCKET_ORIGINALS: originals
       MINIO_BUCKET_THUMBNAILS: thumbnails
       MINIO_BUCKET_TRANSCODED: transcoded
-      
-     
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-http://localhost:9100}
+      MINIO_REGION: ${MINIO_REGION:-us-east-1}
+
+
       WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-5}
-    volumes:
-      - ./workers:/app
-      - /app/node_modules
     networks:
       - dam-network
     depends_on:
@@ -166,7 +164,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
- 
+
   bull-board:
     build:
       context: ./backend
@@ -174,18 +172,20 @@ services:
     container_name: dam-bull-board
     environment:
       REDIS_HOST: redis
-      REDIS_PORT: 6379 
-      PORT: 3001 
+      REDIS_PORT: 6379
+      PORT: 3001
     ports:
-      - "3005:3001" 
+      - "3005:3001"
     networks:
       - dam-network
     depends_on:
       redis:
         condition: service_healthy
     restart: unless-stopped
+    profiles:
+      - dashboard
 
- 
+
   frontend:
     build:
       context: ./frontend
@@ -195,16 +195,13 @@ services:
     container_name: dam-frontend
     ports:
       - "5174:80"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
     networks:
       - dam-network
     depends_on:
       - api
     restart: unless-stopped
 
- 
+
   nginx:
     image: nginx:alpine
     container_name: dam-nginx

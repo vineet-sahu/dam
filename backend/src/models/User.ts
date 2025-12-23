@@ -58,7 +58,7 @@ export default class User extends Model {
   team_id!: string | null;
 
   @Column({
-    type: DataType.NUMBER,
+    type: DataType.INTEGER,
     allowNull: true,
   })
   uploads!: number | null;

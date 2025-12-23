@@ -47,25 +47,13 @@ const Navbar: React.FC = React.memo(function Navbar() {
   );
 
   const adminRoutes: RouteItem[] = useMemo(
-    () =>
-      isAdmin
-        ? [
-            { path: '/admin/dashboard', label: 'Admin Dashboard' },
-            // { path: "/admin/workers", label: "Workers" },
-            // { path: "/admin/storage", label: "Storage" },
-            // { path: "/admin/users", label: "Users" },
-            // { path: "/analytics", label: "Analytics" },
-          ]
-        : [],
+    () => (isAdmin ? [{ path: '/admin/dashboard', label: 'Admin Dashboard' }] : []),
     [isAdmin],
   );
 
   const authLinks: RouteItem[] = useMemo(() => {
     if (isLoggedIn) {
-      return [
-        // { path: "/profile", label: "Profile" },
-        { path: '/logout', label: 'Logout' },
-      ];
+      return [{ path: '/logout', label: 'Logout' }];
     }
     return [
       { path: '/signin', label: 'Sign In' },

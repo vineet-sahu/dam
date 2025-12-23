@@ -1,4 +1,5 @@
 import React, { useState, FC, useEffect } from 'react';
+import { useDebounce } from '../hooks/useDebounce';
 import {
   BarChart,
   Bar,
@@ -21,9 +22,6 @@ import {
   Download,
   Activity,
   AlertCircle,
-  CheckCircle,
-  XCircle,
-  Clock,
   Trash2,
   Edit,
   Eye,
@@ -46,16 +44,6 @@ import {
 } from '../hooks/useAdminData';
 import { NavLink } from 'react-router-dom';
 
-type DashboardAsset = Partial<Asset> & {
-  id: string | number;
-  filename: string;
-  type: string;
-  size: string | number;
-  downloadCount: number;
-  uploadDate: string;
-  thumbnail?: string;
-};
-
 interface StatCardProps {
   icon: FC<{ className?: string }>;
   label: string;
@@ -64,54 +52,42 @@ interface StatCardProps {
   color: string;
 }
 
-// type DashboardStats = {
-//   totalAssets: number;
-//   totalUsers: number;
-//   totaldownloadCount: number;
-//   totalStorage: string;
-//   uploadsLast30Days: number;
-//   usersLast30Days: number;
-//   activeJobs: number;
-//   failedJobs: number;
-// };
-
-// type QueueStats = {
-//   waiting: number;
-//   active: number;
-//   completed: number;
-//   failed: number;
-//   delayed: number;
-// };
-
 const AdminDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(() => {
     return searchParams.get('tab') || 'overview';
   });
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm.trim(), 600);
   const [filterType, setFilterType] = useState('all');
   const [assetPage, setAssetPage] = useState(1);
   const [userPage, setUserPage] = useState(1);
 
-  const {
-    stats,
-    // queueStats,
-    loading: statsLoading,
-    // refetch: refetchStats,
-  } = useAdminData();
+  const { stats, loading: statsLoading } = useAdminData();
+
+  useEffect(() => {
+    if (activeTab === 'assets') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setAssetPage(1);
+    } else if (activeTab === 'users') {
+      setUserPage(1);
+    }
+  }, [debouncedSearchTerm, activeTab]);
 
   const assetsQuery = useAssets({
     page: assetPage,
     limit: 10,
-    search: searchTerm,
+    search: debouncedSearchTerm || undefined,
     type: filterType,
+    enabled: activeTab === 'assets',
   });
 
   const usersQuery = useUsers({
     page: userPage,
     limit: 10,
-    search: searchTerm,
+    search: debouncedSearchTerm || undefined,
     status: 'all',
+    enabled: activeTab === 'users',
   });
 
   const { uploadData, downloadData, storageData, loading: analyticsLoading } = useAnalytics('7d');
@@ -328,7 +304,10 @@ const AdminDashboard = () => {
         </div>
         <select
           value={filterType}
-          onChange={(e) => setFilterType(e.target.value)}
+          onChange={(e) => {
+            setFilterType(e.target.value);
+            setAssetPage(1);
+          }}
           className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="all">All Types</option>
@@ -517,12 +496,12 @@ const AdminDashboard = () => {
                     <td className="px-6 py-4">
                       <span
                         className={`px-2 py-1 text-xs font-medium rounded-full ${
-                          user.roles?.[0]?.name === 'admin'
+                          user.role?.name === 'admin'
                             ? 'bg-purple-100 text-purple-800'
                             : 'bg-gray-100 text-gray-800'
                         }`}
                       >
-                        {user.roles?.[0]?.name || 'user'}
+                        {user.role?.name || 'user'}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-gray-600">{user.uploads || 0}</td>
@@ -651,7 +630,6 @@ const AdminDashboard = () => {
             </div>
           ) : (
             <div className="space-y-4">
-              {console.log('storageData', storageData)}
               {(storageData?.storageByType || []).map((item: any, index: any) => (
                 <div key={index}>
                   <div className="flex items-center justify-between mb-2">
