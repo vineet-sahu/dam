@@ -7,12 +7,12 @@ import {
   Default,
   ForeignKey,
   BelongsTo,
-} from "sequelize-typescript";
-import Asset from "./Asset";
-import User from "./User";
+} from 'sequelize-typescript';
+import Asset from './Asset';
+import User from './User';
 
 @Table({
-  tableName: "asset_access_logs",
+  tableName: 'asset_access_logs',
   timestamps: false,
 })
 export default class AssetAccessLog extends Model {
@@ -36,10 +36,10 @@ export default class AssetAccessLog extends Model {
   user_id!: string;
 
   @Column({
-    type: DataType.ENUM("view", "download", "edit"),
+    type: DataType.ENUM('view', 'download', 'edit'),
     allowNull: false,
   })
-  action!: "view" | "download" | "edit";
+  action!: 'view' | 'download' | 'edit';
 
   @Default(DataType.NOW)
   @Column({
@@ -48,9 +48,9 @@ export default class AssetAccessLog extends Model {
   })
   timestamp!: Date;
 
-  @BelongsTo(() => Asset, "asset_id")
+  @BelongsTo(() => Asset, 'asset_id')
   asset!: Asset;
 
-  @BelongsTo(() => User, "user_id")
+  @BelongsTo(() => User, 'user_id')
   user!: User;
 }

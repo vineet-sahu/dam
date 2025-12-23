@@ -1,11 +1,11 @@
-import { Suspense } from "react";
-import "./App.css";
-import GlobalLoader from "./components/common/GlobalLoader";
-import { AppRoutes } from "./routes";
-import { ToastContainer } from "react-toastify";
-import { AuthProvider } from "./context/AuthContext";
-import Navbar from "./components/common/Navbar";
-import { AssetProvider } from "./context/Assetcontext";
+import { Suspense } from 'react';
+import './App.css';
+import GlobalLoader from './components/common/GlobalLoader';
+import { AppRoutes } from './routes';
+import { ToastContainer } from 'react-toastify';
+import { AuthProvider } from './context/AuthContext';
+import Navbar from './components/common/Navbar';
+import { AssetProvider } from './context/Assetcontext';
 
 function App() {
   return (

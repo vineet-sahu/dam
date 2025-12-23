@@ -9,7 +9,7 @@ const AdminRoute = ({ children }: { children: JSX.Element }) => {
   if (loading) return <div>Loading...</div>;
 
   if (!isLoggedIn) {
-    return <Navigate to={`/signin?redirectedTo=${location.pathname}`} replace />;
+    return <Navigate to={`/signIn?redirectedTo=${location.pathname}`} replace />;
   }
 
   if (!isAdmin) {

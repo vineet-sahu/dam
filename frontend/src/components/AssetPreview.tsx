@@ -9,7 +9,14 @@ interface Props {
 const AssetPreview: React.FC<Props> = ({ asset, refetch }) => {
   const handleDownload = async (): Promise<void> => {
     try {
-      await assetApi.downloadAsset(asset.id, 'original');
+      const { downloadUrl, filename } = await assetApi.downloadAsset(asset.id);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = filename || asset.name || 'download';
+      link.target = '_blank';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
       refetch();
     } catch (error) {
       console.error('Download failed:', error);

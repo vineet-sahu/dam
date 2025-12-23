@@ -86,7 +86,29 @@ const AssetViewPage: React.FC = () => {
                     {asset.thumbnailPath?.split('/').pop() || 'thumbnail.jpg'}
                   </p>
                   <button
-                    onClick={() => assetApi.downloadAsset(asset.id, 'thumbnail')}
+                    onClick={async () => {
+                      try {
+                        const { downloadUrl, filename } = await assetApi.downloadThumbnail(
+                          asset.id,
+                        );
+                        let downloadFilename = filename || 'thumbnail';
+                        if (
+                          !downloadFilename.toLowerCase().endsWith('.jpg') &&
+                          !downloadFilename.toLowerCase().endsWith('.jpeg')
+                        ) {
+                          downloadFilename = `${downloadFilename.replace(/\.(jpg|jpeg)$/i, '')}.jpg`;
+                        }
+                        const link = document.createElement('a');
+                        link.href = downloadUrl;
+                        link.download = downloadFilename;
+                        link.target = '_blank';
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                      } catch (error) {
+                        console.error('Thumbnail download failed:', error);
+                      }
+                    }}
                     className="w-full mt-1 px-2 py-1 text-xs bg-green-500 text-white rounded hover:bg-green-600"
                   >
                     Download

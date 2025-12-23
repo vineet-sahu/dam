@@ -1,20 +1,17 @@
 interface ProgressBarProps {
   progress?: number;
-  status?: "uploading" | "completed" | "error";
+  status?: 'uploading' | 'completed' | 'error';
 }
 
-export default function ProgressBar({
-  progress = 0,
-  status = "uploading",
-}: ProgressBarProps) {
+export default function ProgressBar({ progress = 0, status = 'uploading' }: ProgressBarProps) {
   const getColor = (): string => {
     switch (status) {
-      case "completed":
-        return "bg-green-500";
-      case "error":
-        return "bg-red-500";
+      case 'completed':
+        return 'bg-green-500';
+      case 'error':
+        return 'bg-red-500';
       default:
-        return "bg-blue-500";
+        return 'bg-blue-500';
     }
   };
 

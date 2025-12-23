@@ -10,12 +10,25 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
+    const requestUrl: string = String(error.config?.url || '');
+    const currentPath = window.location.pathname;
+
+    const isPublicShareEndpoint =
+      requestUrl.startsWith('/share/') || requestUrl.includes('/share/');
 
     switch (status) {
       case 401:
-        window.location.href = '/401';
+        if (requestUrl.includes('/auth/me') || isPublicShareEndpoint) {
+          break;
+        }
+        if (!['/signIn', '/signUp', '/401'].includes(currentPath)) {
+          window.location.href = `/signIn?redirectedTo=${encodeURIComponent(currentPath)}`;
+        }
         break;
       case 403:
+        if (isPublicShareEndpoint) {
+          break;
+        }
         window.location.href = '/403';
         break;
       case 404:

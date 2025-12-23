@@ -18,6 +18,7 @@ interface ShareInfo {
   allowDownload: boolean;
   expiresAt?: string;
   remainingDownloads?: number | null;
+  viewCount?: number;
 }
 
 const SharedAssetPage: React.FC = () => {
@@ -35,23 +36,38 @@ const SharedAssetPage: React.FC = () => {
     fetchSharedAsset();
   }, [token]);
 
-  const fetchSharedAsset = async () => {
+  const fetchSharedAsset = async (providedPassword?: string) => {
     setIsLoading(true);
     setError('');
 
     try {
-      const response = await api.get(`/share/${token}`);
+      const url = providedPassword
+        ? `/share/${token}?password=${encodeURIComponent(providedPassword)}`
+        : `/share/${token}`;
+
+      const response = await api.get(url);
       const data = response.data;
 
-      setRequiresPassword(data.requiresPassword);
-      setShareInfo(data.shareInfo);
-
-      if (!data.requiresPassword && data.asset) {
+      if (data.asset) {
         setAsset(data.asset);
+        setRequiresPassword(false);
+        setShareInfo(data.shareInfo);
       }
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to load shared asset';
-      setError(errorMessage);
+      if (err.response?.status === 403 && err.response?.data?.requiresPassword) {
+        setRequiresPassword(true);
+        setError('');
+        return;
+      }
+      if (err.response?.status === 400) {
+        setError(err.response?.data?.message || 'Wrong password');
+        setRequiresPassword(true);
+      } else if (err.response?.status === 410) {
+        setError(err.response?.data?.message || 'Share link has expired');
+      } else {
+        const errorMessage = err.response?.data?.message || 'Failed to load shared asset';
+        setError(errorMessage);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -62,18 +78,9 @@ const SharedAssetPage: React.FC = () => {
     setIsVerifying(true);
     setError('');
 
-    try {
-      const response = await api.post(`/share/${token}/verify`, { password });
-      const data = response.data;
+    await fetchSharedAsset(password);
 
-      setAsset(data.asset);
-      setShareInfo(data.shareInfo);
-      setRequiresPassword(false);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Invalid password');
-    } finally {
-      setIsVerifying(false);
-    }
+    setIsVerifying(false);
   };
 
   const handleDownload = async () => {
@@ -81,7 +88,10 @@ const SharedAssetPage: React.FC = () => {
     setError('');
 
     try {
-      const response = await api.get(`/share/${token}/download`);
+      const url = password
+        ? `/share/${token}/download?password=${encodeURIComponent(password)}`
+        : `/share/${token}/download`;
+      const response = await api.get(url);
       const data = response.data;
 
       const fileResponse = await fetch(data.downloadUrl);
@@ -89,10 +99,11 @@ const SharedAssetPage: React.FC = () => {
         throw new Error('Failed to download file');
       }
 
-      await saveFileAsBlob(fileResponse);
+      const blob = await fileResponse.blob();
+      saveFileAsBlob(blob, asset?.name || 'download');
       console.log('shareInfo?.remainingDownloads ', shareInfo?.remainingDownloads);
       if (shareInfo?.remainingDownloads !== null) {
-        fetchSharedAsset();
+        fetchSharedAsset(password || undefined);
       }
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to download file');
@@ -198,15 +209,24 @@ const SharedAssetPage: React.FC = () => {
             )}
           </div>
 
-          {shareInfo?.remainingDownloads !== null &&
-            shareInfo?.remainingDownloads !== undefined && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <p className="text-sm text-blue-700">
-                  📊 {shareInfo.remainingDownloads} download
-                  {shareInfo.remainingDownloads !== 1 ? 's' : ''} remaining
+          <div className="flex flex-wrap gap-3">
+            {shareInfo?.viewCount !== undefined && (
+              <div className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
+                <p className="text-sm text-gray-700">
+                  👁️ {shareInfo.viewCount} view{shareInfo.viewCount !== 1 ? 's' : ''}
                 </p>
               </div>
             )}
+            {shareInfo?.remainingDownloads !== null &&
+              shareInfo?.remainingDownloads !== undefined && (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
+                  <p className="text-sm text-blue-700">
+                    📊 {shareInfo.remainingDownloads} download
+                    {shareInfo.remainingDownloads !== 1 ? 's' : ''} remaining
+                  </p>
+                </div>
+              )}
+          </div>
         </div>
 
         <div className="bg-white rounded-lg shadow-md p-6 mb-6">

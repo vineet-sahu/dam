@@ -1,16 +1,16 @@
-import minioService from "../services/minioService";
-import logger from "../utils/logger";
+import minioService from '../services/minioService';
+import logger from '../utils/logger';
 
 export const initializeMinIOBuckets = async (): Promise<void> => {
   try {
-    logger.info("🔧 Initializing MinIO buckets...");
+    logger.info('🔧 Initializing MinIO buckets...');
 
     const isHealthy = await minioService.healthCheck();
     if (!isHealthy) {
-      throw new Error("MinIO health check failed. Is MinIO running?");
+      throw new Error('MinIO health check failed. Is MinIO running?');
     }
 
-    logger.info(" MinIO is healthy");
+    logger.info(' MinIO is healthy');
 
     const buckets = Object.values(minioService.buckets);
 
@@ -19,7 +19,7 @@ export const initializeMinIOBuckets = async (): Promise<void> => {
         const exists = await minioService.client.bucketExists(bucketName);
 
         if (!exists) {
-          await minioService.client.makeBucket(bucketName, "us-east-1");
+          await minioService.client.makeBucket(bucketName, 'us-east-1');
           logger.info(` Created bucket: ${bucketName}`);
 
           /*
@@ -49,18 +49,16 @@ export const initializeMinIOBuckets = async (): Promise<void> => {
       }
     }
 
-    logger.info(" MinIO buckets initialized successfully");
+    logger.info(' MinIO buckets initialized successfully');
   } catch (error) {
-    logger.error(" Failed to initialize MinIO buckets:", error);
+    logger.error(' Failed to initialize MinIO buckets:', error);
     throw error;
   }
 };
 
 export const cleanupMinIOBuckets = async (): Promise<void> => {
   try {
-    logger.warn(
-      "⚠️  Cleaning up all MinIO buckets (development/testing only)...",
-    );
+    logger.warn('⚠️  Cleaning up all MinIO buckets (development/testing only)...');
 
     const buckets = Object.values(minioService.buckets);
 
@@ -68,11 +66,7 @@ export const cleanupMinIOBuckets = async (): Promise<void> => {
       try {
         const exists = await minioService.client.bucketExists(bucketName);
         if (exists) {
-          const objectsStream = minioService.client.listObjects(
-            bucketName,
-            "",
-            true,
-          );
+          const objectsStream = minioService.client.listObjects(bucketName, '', true);
           const objects: { name: string }[] = [];
 
           for await (const obj of objectsStream) {
@@ -84,9 +78,7 @@ export const cleanupMinIOBuckets = async (): Promise<void> => {
               bucketName,
               objects.map((o) => o.name),
             );
-            logger.info(
-              `🗑️  Deleted ${objects.length} objects from ${bucketName}`,
-            );
+            logger.info(`🗑️  Deleted ${objects.length} objects from ${bucketName}`);
           }
 
           await minioService.client.removeBucket(bucketName);
@@ -100,9 +92,9 @@ export const cleanupMinIOBuckets = async (): Promise<void> => {
       }
     }
 
-    logger.info(" All MinIO buckets cleaned up successfully");
+    logger.info(' All MinIO buckets cleaned up successfully');
   } catch (error) {
-    logger.error("Failed to clean up MinIO buckets:", error);
+    logger.error('Failed to clean up MinIO buckets:', error);
     throw error;
   }
 };

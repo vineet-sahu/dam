@@ -1,4 +1,4 @@
-import express from "express";
+import express from 'express';
 
 class AppError extends Error {
   statusCode: number;
@@ -19,20 +19,20 @@ const errorHandler = (
   __: express.NextFunction,
 ): void => {
   const statusCode = err.statusCode || 500;
-  const message = err.message || "Internal Server Error";
+  const message = err.message || 'Internal Server Error';
 
   if (err.isOperational) {
     res.status(statusCode).json({
-      status: "error",
+      status: 'error',
       message,
-      stack: process.env.NODE_ENV === "development" ? err.stack : undefined,
+      stack: process.env.NODE_ENV === 'development' ? err.stack : undefined,
     });
   } else {
     console.error(err);
     res.status(500).json({
-      status: "error",
-      message: "Something went wrong!",
-      stack: process.env.NODE_ENV === "development" ? err.stack : undefined,
+      status: 'error',
+      message: 'Something went wrong!',
+      stack: process.env.NODE_ENV === 'development' ? err.stack : undefined,
     });
   }
 };

@@ -60,18 +60,53 @@ export default [
   {
     files: ["backend/**/*.{js,ts}"],
     ignores: ["backend/node_modules/", "backend/dist/", "backend/build/", "backend/sec/seeders/", 
-      "backend/src/config/database.js"
+      "backend/src/config/database.js", "backend/test/**/*", "backend/**/*.js"
     ],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
         project: "./backend/tsconfig.json",
+        tsconfigRootDir: import.meta.dirname || process.cwd(),
         ecmaVersion: 2022,
         sourceType: "module",
       },
       globals: {
         ...globals.node,
         ...globals.es2021,
+      },
+    },
+    plugins: {
+      "@typescript-eslint": tsPlugin,
+      prettier: prettierPlugin,
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+      ...tsPlugin.configs.recommended.rules,
+      "@typescript-eslint/no-var-requires": "off",
+      "@typescript-eslint/no-explicit-any": "off", 
+      "no-process-exit": "off",
+      "no-console": ["error", { "allow": ["warn", "error"] }],
+      "prettier/prettier": "error",
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
+    },
+  },
+  {
+    files: ["backend/test/**/*.{js,ts}"],
+    ignores: ["backend/test/node_modules/"],
+    languageOptions: {
+      parser: tsParser,
+      parserOptions: {
+        project: "./backend/tsconfig.jest.json",
+        ecmaVersion: 2022,
+        sourceType: "module",
+      },
+      globals: {
+        ...globals.node,
+        ...globals.es2021,
+        ...globals.jest,
       },
     },
     plugins: {

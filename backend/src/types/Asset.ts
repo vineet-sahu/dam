@@ -17,9 +17,9 @@ export interface IAsset {
   metadata: AssetMetadata;
   uploadDate: Date;
   downloadCount: number;
-  status: "pending" | "processing" | "completed" | "failed";
+  status: 'pending' | 'processing' | 'completed' | 'failed';
   errorMessage?: string;
-  visibility: "private" | "team" | "public";
+  visibility: 'private' | 'team' | 'public';
   owner_id: string;
   created_at: Date;
   updated_at: Date;

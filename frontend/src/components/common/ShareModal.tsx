@@ -44,8 +44,10 @@ const ShareModal: React.FC<ShareModalProps> = ({
     setError('');
 
     try {
+      const expiresInSeconds =
+        expiresIn === 'never' ? null : Math.max(1, Number(expiresIn)) * 60 * 60;
       const response = await api.post(`/assets/${assetId}/share`, {
-        expiresIn: expiresIn === 'never' ? null : Number(expiresIn),
+        expiresIn: expiresInSeconds,
         password: enablePassword ? password : undefined,
         allowDownload,
         maxDownloads: enableMaxDownloads ? Number(maxDownloads) : undefined,

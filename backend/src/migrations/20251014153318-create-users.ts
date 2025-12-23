@@ -1,7 +1,7 @@
-import { QueryInterface, DataTypes } from "sequelize";
+import { QueryInterface, DataTypes } from 'sequelize';
 
 export async function up(queryInterface: QueryInterface) {
-  await queryInterface.createTable("users", {
+  await queryInterface.createTable('users', {
     id: {
       type: DataTypes.UUID,
       defaultValue: DataTypes.UUIDV4,
@@ -28,11 +28,11 @@ export async function up(queryInterface: QueryInterface) {
       type: DataTypes.UUID,
       allowNull: true,
       references: {
-        model: "teams",
-        key: "id",
+        model: 'teams',
+        key: 'id',
       },
-      onUpdate: "CASCADE",
-      onDelete: "SET NULL",
+      onUpdate: 'CASCADE',
+      onDelete: 'SET NULL',
     },
     createdAt: {
       type: DataTypes.DATE,
@@ -48,5 +48,5 @@ export async function up(queryInterface: QueryInterface) {
 }
 
 export async function down(queryInterface: QueryInterface) {
-  await queryInterface.dropTable("users");
+  await queryInterface.dropTable('users');
 }

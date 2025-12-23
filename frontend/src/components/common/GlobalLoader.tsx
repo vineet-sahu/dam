@@ -1,5 +1,5 @@
-import { useIsFetching, useIsMutating } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useIsFetching, useIsMutating } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
 export default function GlobalLoader() {
   const isFetching = useIsFetching();
@@ -9,13 +9,13 @@ export default function GlobalLoader() {
 
   useEffect(() => {
     if (loading) {
-      document.body.style.overflow = "hidden";
+      document.body.style.overflow = 'hidden';
     } else {
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = 'auto';
     }
 
     return () => {
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = 'auto';
     };
   }, [loading]);
 
